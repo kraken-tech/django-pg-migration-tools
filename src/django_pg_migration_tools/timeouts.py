@@ -216,6 +216,11 @@ def apply_timeouts(
                     # connection and open a new one - leaving the database to
                     # clean up the ABORTED transaction by itself.
                     conn.close_if_unusable_or_obsolete()
+                    if conn.closed_in_transaction:
+                        # Django keeps the closed driver connection until the
+                        # atomic block exits. Detach it before connect() hooks
+                        # (e.g. Sentry) try to read its metadata.
+                        conn.connection = None
                     conn.connect()
                 else:
                     # Unsupported behaviour.

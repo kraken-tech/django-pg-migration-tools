@@ -8,7 +8,8 @@ Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 
 ## [Unreleased]
 
-_No notable unreleased changes_
+- Fixed `apply_timeouts(close_transaction_leak=True)` masking a lock timeout
+  when tracing integrations inspected a closed connection during recovery.
 
 ## [0.2.0] - 2026-11-06
 - Fixed a bug where a Foreign Key with `db_constraint=False` in `SaferAddFieldForeignKey`
