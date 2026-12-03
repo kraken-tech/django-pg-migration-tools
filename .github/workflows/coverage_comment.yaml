@@ -47,10 +47,12 @@ jobs:
         run: |
           source .venv/bin/activate
           make coverage_run
-          echo "## Coverage Report Results" > $REPORT_PATH
-          COVERAGE_FORMAT=markdown make --quiet coverage_report >> $REPORT_PATH
+          echo "## Coverage Report Results" > "$REPORT_PATH"
+          COVERAGE_FORMAT=markdown make --quiet coverage_report >> "$REPORT_PATH"
+          cat "$REPORT_PATH" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Comment PR with coverage report
+        if: github.event.pull_request.head.repo.full_name == github.repository
         uses: thollander/actions-comment-pull-request@v3
         with:
           file-path: /tmp/coverage_report
