@@ -8,6 +8,10 @@ Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 
 ## [Unreleased]
 
+_No notable unreleased changes_
+
+## [0.2.1] - 2026-12-03
+
 - Fixed `apply_timeouts(close_transaction_leak=True)` masking a lock timeout
   when tracing integrations inspected a closed connection during recovery.
 
@@ -271,7 +275,8 @@ Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 - `SaferAddIndexConcurrently` migration operation to create new Postgres
   indexes in a safer, idempotent way.
 
-[Unreleased]: https://github.com/octoenergy/django-migration-helpers/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/octoenergy/django-migration-helpers/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/octoenergy/django-migration-helpers/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/octoenergy/django-migration-helpers/compare/v0.1.26...v0.2.0
 [0.1.26]: https://github.com/octoenergy/django-migration-helpers/compare/v0.1.25...v0.1.26
 [0.1.25]: https://github.com/octoenergy/django-migration-helpers/compare/v0.1.24...v0.1.25
