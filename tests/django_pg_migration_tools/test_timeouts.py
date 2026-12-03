@@ -229,3 +229,37 @@ class TestApplyTimeouts:
                 # block can reach a state where it tries to revert from a leaky
                 # transaction.
                 pass
+
+    @pytest.mark.django_db(transaction=True, databases=["default", "secondary"])
+    def test_deferred_lock_timeout_reconnects_without_exposing_closed_connection(self):
+        conn = connections["default"]
+        conn.ensure_connection()
+        connect = conn.connect
+        handles_at_reconnect = []
+
+        def instrumented_connect():
+            # Tracing integrations inspect the driver connection before Django
+            # replaces it in connect().
+            handles_at_reconnect.append(conn.connection)
+            connect()
+
+        with (
+            transaction.atomic(using="secondary"),
+            connections["secondary"].cursor() as blocker,
+        ):
+            blocker.execute("LOCK TABLE example_app_intmodel IN ACCESS SHARE MODE")
+            with mock.patch.object(conn, "connect", new=instrumented_connect):
+                with pytest.raises(timeouts.DBLockTimeoutError):
+                    with timeouts.apply_timeouts(
+                        using="default",
+                        lock_timeout=datetime.timedelta(milliseconds=100),
+                        close_transaction_leak=True,
+                    ):
+                        with conn.schema_editor() as editor:
+                            editor.deferred_sql.append(
+                                "LOCK TABLE example_app_intmodel IN ACCESS EXCLUSIVE MODE"
+                            )
+
+        assert handles_at_reconnect == [None]
+        assert conn.get_autocommit()
+        assert conn.is_usable()
