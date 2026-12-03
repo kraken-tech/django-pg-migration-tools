@@ -51,7 +51,7 @@ jobs:
           COVERAGE_FORMAT=markdown make --quiet coverage_report >> $REPORT_PATH
 
       - name: Comment PR with coverage report
-        uses: thollander/actions-comment-pull-request@v2
+        uses: thollander/actions-comment-pull-request@v3
         with:
-          filePath: /tmp/coverage_report
-          comment_tag: pr_comment
+          file-path: /tmp/coverage_report
+          comment-tag: pr_comment
